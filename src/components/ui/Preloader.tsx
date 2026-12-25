@@ -185,17 +185,20 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
           </div>
 
           {/* Prominent Boot Creator Attribution */}
-          <motion.div
+          <motion.a
+            href="https://mueez-80.netlify.app/"
+            target="_blank"
+            rel="noopener noreferrer"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.15 }}
-            className="relative z-10 flex items-center gap-3 px-4 py-2 border border-[#D5001C]/60 bg-[#D5001C]/12"
+            className="relative z-10 flex items-center gap-3 px-4 py-2 border border-[#D5001C]/60 bg-[#D5001C]/12 hover:bg-[#D5001C]/24 hover:border-[#ff334b] transition-colors"
           >
             <span className="w-2 h-2 bg-[#D5001C] shrink-0" aria-hidden="true" />
-            <span className="font-mono-tech text-xs tracking-[0.22em] text-white uppercase font-semibold">
+            <span className="font-mono-tech text-xs tracking-[0.22em] text-white uppercase font-semibold hover:underline underline-offset-4">
               Made by Mueez Ahmed
             </span>
-          </motion.div>
+          </motion.a>
         </motion.div>
       )}
     </AnimatePresence>

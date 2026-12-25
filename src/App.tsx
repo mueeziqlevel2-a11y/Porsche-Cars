@@ -30,9 +30,10 @@ export default function App() {
 
   const activeCar = CAR_MODELS[activeIndex];
 
-  // Lenis smooth scroll
+  // Lenis smooth scroll (desktop pointer devices only — native momentum on mobile/touch)
   useEffect(() => {
-    if (reducedMotion || anatomyOpen) return;
+    const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+    if (reducedMotion || anatomyOpen || isTouch) return;
     const lenis = new Lenis({
       duration: 1.05,
       smoothWheel: true,

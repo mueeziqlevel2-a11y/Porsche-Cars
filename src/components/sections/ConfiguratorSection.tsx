@@ -33,24 +33,24 @@ export function ConfiguratorSection({ initialCar, onBookConfig }: ConfiguratorSe
   );
 
   return (
-    <section id="configurator" className="w-full bg-[#0A0A0A] border-t border-white/[0.08] py-20 md:py-28">
-      <div className="max-w-[1440px] mx-auto px-6 md:px-10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+    <section id="configurator" className="w-full bg-[#0A0A0A] border-t border-white/[0.08] py-14 md:py-28">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 sm:gap-6 mb-7 sm:mb-10">
           <div>
-            <p className="font-mono-tech text-[11px] tracking-[0.26em] text-[#D5001C] uppercase mb-2">
+            <p className="font-mono-tech text-[10px] sm:text-[11px] tracking-[0.22em] sm:tracking-[0.26em] text-[#D5001C] uppercase mb-1.5 sm:mb-2">
               Porsche Exclusive Manufaktur
             </p>
-            <h2 className="font-display font-extrabold text-3xl sm:text-5xl tracking-[-0.03em] text-white">
+            <h2 className="font-display font-extrabold text-2xl sm:text-5xl tracking-[-0.03em] text-white">
               360° Configurator
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap -mx-4 px-4 sm:mx-0 sm:px-0">
             {CAR_MODELS.map((m) => (
               <button
                 key={m.id}
                 onClick={() => setSelectedCarId(m.id)}
-                className={`px-3.5 py-2 text-xs font-medium border transition-colors whitespace-nowrap ${
+                className={`px-3.5 py-2.5 min-h-[40px] text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
                   selectedCarId === m.id
                     ? 'border-[#D5001C] bg-[#D5001C] text-white'
                     : 'border-white/15 text-[#A0A0A8] hover:border-white/40 hover:text-white'
@@ -62,9 +62,9 @@ export function ConfiguratorSection({ initialCar, onBookConfig }: ConfiguratorSe
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-stretch">
           {/* Interactive 3D Canvas */}
-          <div className="lg:col-span-8 relative min-h-[420px] md:min-h-[540px] bg-[#060709] border border-white/10 overflow-hidden">
+          <div className="lg:col-span-8 relative h-[300px] sm:h-[420px] md:h-[540px] bg-[#060709] border border-white/10 overflow-hidden">
             <PorscheViewport
               car={car}
               sceneKind="configurator"
@@ -96,7 +96,7 @@ export function ConfiguratorSection({ initialCar, onBookConfig }: ConfiguratorSe
           </div>
 
           {/* Right Configuration Panel */}
-          <div className="lg:col-span-4 bg-[#121215] border border-white/10 p-6 md:p-7 flex flex-col justify-between gap-7">
+          <div className="lg:col-span-4 bg-[#121215] border border-white/10 p-4 sm:p-6 md:p-7 flex flex-col justify-between gap-6 sm:gap-7">
             <div className="space-y-6">
               {/* Paint Swatches */}
               <div>

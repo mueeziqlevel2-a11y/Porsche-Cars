@@ -24,7 +24,7 @@ export function TestDriveSection() {
   return (
     <section
       id="test-drive"
-      className="relative w-full min-h-[640px] py-24 md:py-32 overflow-hidden flex items-center"
+      className="relative w-full min-h-[560px] sm:min-h-[640px] py-16 md:py-32 overflow-hidden flex items-center"
     >
       {/* Full-bleed wet Nürburgring Guards Red GT3 RS track photo */}
       <img
@@ -35,20 +35,20 @@ export function TestDriveSection() {
       />
       <div className="absolute inset-0 bg-gradient-to-r from-[#050507]/95 via-[#050507]/82 to-[#050507]/55" />
 
-      <div className="relative z-10 max-w-[1440px] w-full mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        <div className="lg:col-span-6 space-y-5">
-          <p className="font-mono-tech text-[11px] tracking-[0.26em] text-[#D5001C] uppercase">
+      <div className="relative z-10 max-w-[1440px] w-full mx-auto px-4 sm:px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="lg:col-span-6 space-y-4 sm:space-y-5">
+          <p className="font-mono-tech text-[10px] sm:text-[11px] tracking-[0.22em] sm:tracking-[0.26em] text-[#D5001C] uppercase">
             Porsche Experience Center
           </p>
-          <h2 className="font-display font-extrabold text-4xl sm:text-6xl tracking-[-0.03em] leading-[0.98] text-white">
+          <h2 className="font-display font-extrabold text-3xl sm:text-6xl tracking-[-0.03em] leading-[0.98] text-white">
             Take the Apex Yourself.
           </h2>
-          <p className="text-base text-[#C8C8C8] max-w-lg leading-relaxed">
+          <p className="text-sm sm:text-base text-[#C8C8C8] max-w-lg leading-relaxed">
             Reserve a private track session with factory instructors and experience 9,000 rpm, ceramic stopping power, and active aerodynamics firsthand.
           </p>
         </div>
 
-        <div className="lg:col-span-5 lg:col-start-8 bg-[#0b0b0e]/92 border border-white/15 p-7 md:p-8">
+        <div className="lg:col-span-5 lg:col-start-8 bg-[#0b0b0e]/92 border border-white/15 p-5 sm:p-7 md:p-8">
           {submitted ? (
             <div className="py-10 text-center space-y-4">
               <CheckCircle2 className="w-12 h-12 text-[#D5001C] mx-auto" />

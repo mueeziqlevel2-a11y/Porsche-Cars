@@ -1,4 +1,4 @@
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export function FooterSection({ onNavigate }: { onNavigate: (id: string) => void }) {
@@ -73,14 +73,39 @@ export function FooterSection({ onNavigate }: { onNavigate: (id: string) => void
           </div>
         </div>
 
-        {/* Explicit user-requested creator credit & prototype note */}
-        <div className="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+        {/* Explicit user-requested creator credit, prototype note & portfolio link */}
+        <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
           <p className="text-sm font-medium text-white/90">
-            Its just a prototype made by Fast Nuces SE student Mueez Ahmed
+            Its just a prototype made by Fast Nuces SE student{' '}
+            <a
+              href="https://mueez-80.netlify.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#ff334b] hover:text-white underline underline-offset-4 transition-colors"
+            >
+              Mueez Ahmed
+            </a>
           </p>
-          <p className="font-mono-tech text-[11px] tracking-[0.18em] text-[#8A8A91] uppercase">
-            Made By Mueez Ahmed
-          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <a
+              href="https://mueez-80.netlify.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] tracking-[0.16em] text-[#C8C8C8] hover:text-white transition-colors"
+            >
+              mueez-80.netlify.app
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#D5001C]" aria-hidden="true" />
+            </a>
+            <span className="text-white/20 hidden sm:inline" aria-hidden="true">|</span>
+            <a
+              href="https://mueez-80.netlify.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono-tech text-[11px] tracking-[0.18em] text-[#8A8A91] hover:text-[#ff334b] uppercase transition-colors"
+            >
+              Made By Mueez Ahmed
+            </a>
+          </div>
         </div>
       </div>
     </footer>

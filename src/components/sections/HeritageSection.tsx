@@ -11,13 +11,13 @@ export function HeritageSection() {
   };
 
   return (
-    <section id="heritage" className="w-full bg-[#09090b] border-t border-white/[0.08] py-20 md:py-28 overflow-hidden">
-      <div className="max-w-[1440px] mx-auto px-6 md:px-10 mb-10 flex items-end justify-between gap-6">
+    <section id="heritage" className="w-full bg-[#09090b] border-t border-white/[0.08] py-14 md:py-28 overflow-hidden">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 mb-8 sm:mb-10 flex items-end justify-between gap-4 sm:gap-6">
         <div>
-          <p className="font-mono-tech text-[11px] tracking-[0.26em] text-[#D5001C] uppercase mb-2">
+          <p className="font-mono-tech text-[10px] sm:text-[11px] tracking-[0.22em] sm:tracking-[0.26em] text-[#D5001C] uppercase mb-1.5 sm:mb-2">
             1948 — 2025 · Stuttgart Archive
           </p>
-          <h2 className="font-display font-extrabold text-3xl sm:text-5xl tracking-[-0.03em] text-white">
+          <h2 className="font-display font-extrabold text-2xl sm:text-5xl tracking-[-0.03em] text-white">
             Heritage Timeline
           </h2>
         </div>

@@ -41,54 +41,54 @@ export function PerformanceSection({ car }: { car: CarModel }) {
     <section
       id="performance"
       ref={sectionRef}
-      className="relative w-full blueprint-grid border-t border-white/[0.08] py-20 md:py-28 overflow-hidden"
+      className="relative w-full blueprint-grid border-t border-white/[0.08] py-14 md:py-28 overflow-hidden"
     >
-      <div className="max-w-[1440px] mx-auto px-6 md:px-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left: Metrics & Headline */}
-          <div className="lg:col-span-6 space-y-8">
+          <div className="lg:col-span-6 space-y-6 sm:space-y-8">
             <div>
-              <p className="font-mono-tech text-[11px] tracking-[0.26em] text-[#D5001C] uppercase mb-2">
+              <p className="font-mono-tech text-[10px] sm:text-[11px] tracking-[0.22em] sm:tracking-[0.26em] text-[#D5001C] uppercase mb-1.5 sm:mb-2">
                 Motorsport Telemetry · {car.shortName}
               </p>
-              <h2 className="font-display font-extrabold text-3xl sm:text-5xl tracking-[-0.03em] text-white">
+              <h2 className="font-display font-extrabold text-2xl sm:text-5xl tracking-[-0.03em] text-white">
                 Numbers Earned on the Nordschleife
               </h2>
             </div>
 
-            <div className="grid grid-cols-2 gap-x-8 gap-y-8 border-t border-white/10 pt-8">
+            <div className="grid grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-6 sm:gap-y-8 border-t border-white/10 pt-6 sm:pt-8">
               <div>
-                <div className="text-4xl sm:text-5xl font-display font-black text-white">
+                <div className="text-3xl sm:text-5xl font-display font-black text-white">
                   <CountUp value={car.specs.zeroToHundred} decimals={1} suffix="s" />
                 </div>
-                <div className="text-xs font-mono-tech tracking-[0.16em] text-[#8A8A91] uppercase mt-1">
+                <div className="text-[10px] sm:text-xs font-mono-tech tracking-[0.14em] sm:tracking-[0.16em] text-[#8A8A91] uppercase mt-1">
                   0–100 km/h Sprint
                 </div>
               </div>
 
               <div>
-                <div className="text-4xl sm:text-5xl font-display font-black text-white">
+                <div className="text-3xl sm:text-5xl font-display font-black text-white">
                   <CountUp value={car.specs.powerPS} suffix=" PS" />
                 </div>
-                <div className="text-xs font-mono-tech tracking-[0.16em] text-[#8A8A91] uppercase mt-1">
+                <div className="text-[10px] sm:text-xs font-mono-tech tracking-[0.14em] sm:tracking-[0.16em] text-[#8A8A91] uppercase mt-1">
                   Peak Power Output
                 </div>
               </div>
 
               <div>
-                <div className="text-4xl sm:text-5xl font-display font-black text-white">
+                <div className="text-3xl sm:text-5xl font-display font-black text-white">
                   <CountUp value={car.specs.topSpeedKmh} suffix=" km/h" />
                 </div>
-                <div className="text-xs font-mono-tech tracking-[0.16em] text-[#8A8A91] uppercase mt-1">
+                <div className="text-[10px] sm:text-xs font-mono-tech tracking-[0.14em] sm:tracking-[0.16em] text-[#8A8A91] uppercase mt-1">
                   Top Track Speed
                 </div>
               </div>
 
               <div>
-                <div className="text-4xl sm:text-5xl font-display font-black text-[#D5001C] font-mono-tech">
+                <div className="text-3xl sm:text-5xl font-display font-black text-[#D5001C] font-mono-tech">
                   {car.specs.nurburgring}
                 </div>
-                <div className="text-xs font-mono-tech tracking-[0.16em] text-[#8A8A91] uppercase mt-1">
+                <div className="text-[10px] sm:text-xs font-mono-tech tracking-[0.14em] sm:tracking-[0.16em] text-[#8A8A91] uppercase mt-1">
                   Nürburgring Lap
                 </div>
               </div>
@@ -129,7 +129,7 @@ export function PerformanceSection({ car }: { car: CarModel }) {
 
           {/* Right: Animated SVG Tachometer Dial */}
           <div className="lg:col-span-6 flex items-center justify-center">
-            <div className="relative w-full max-w-[420px] aspect-square flex items-center justify-center">
+            <div className="relative w-full max-w-[270px] sm:max-w-[420px] aspect-square flex items-center justify-center">
               <svg viewBox="0 0 320 320" className="w-full h-full" aria-label="Animated speedometer dial">
                 {/* Outer precision ring */}
                 <circle cx="160" cy="160" r="146" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />

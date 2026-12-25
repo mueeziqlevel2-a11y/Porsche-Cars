@@ -7,25 +7,25 @@ export function GallerySection() {
   const [selected, setSelected] = useState<GalleryItem | null>(null);
 
   return (
-    <section id="gallery" className="w-full bg-[#0A0A0A] py-20 md:py-28">
-      <div className="max-w-[1440px] mx-auto px-6 md:px-10">
-        <div className="mb-12">
-          <p className="font-mono-tech text-[11px] tracking-[0.26em] text-[#D5001C] uppercase mb-2">
+    <section id="gallery" className="w-full bg-[#0A0A0A] py-14 md:py-28">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10">
+        <div className="mb-8 sm:mb-12">
+          <p className="font-mono-tech text-[10px] sm:text-[11px] tracking-[0.22em] sm:tracking-[0.26em] text-[#D5001C] uppercase mb-1.5 sm:mb-2">
             Studio & Track Archive
           </p>
-          <h2 className="font-display font-extrabold text-3xl sm:text-5xl tracking-[-0.03em] text-white">
+          <h2 className="font-display font-extrabold text-2xl sm:text-5xl tracking-[-0.03em] text-white">
             Gallery
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {GALLERY_ITEMS.map((item) => (
             <button
               key={item.id}
               onClick={() => setSelected(item)}
               data-cursor="EXPLORE"
               className={`gallery-tile group relative overflow-hidden bg-[#121215] border border-white/10 text-left ${
-                item.span === 'wide' ? 'md:col-span-2 aspect-[16/9]' : 'aspect-[4/3] lg:aspect-auto'
+                item.span === 'wide' ? 'sm:col-span-2 aspect-[16/9]' : 'aspect-[4/3]'
               }`}
             >
               {/* Base image */}

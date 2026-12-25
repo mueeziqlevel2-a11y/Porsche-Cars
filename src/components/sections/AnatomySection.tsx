@@ -134,27 +134,29 @@ export function AnatomySection({
           </div>
 
           {/* Minimal Top Header Bar (zero side-panel clutter covering the car!) */}
-          <div className="relative z-20 px-4 sm:px-8 py-4 flex items-center justify-between gap-4 pointer-events-none">
-            <div className="pointer-events-auto flex items-center gap-4">
+          <div className="relative z-20 px-3 sm:px-8 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-4 pointer-events-none">
+            <div className="pointer-events-auto flex items-center gap-3 min-w-0">
               <button
                 onClick={onClose}
-                className="flex items-center gap-2 px-4 py-2 bg-[#0a0c12]/90 border border-white/20 hover:border-[#D5001C] text-xs font-mono-tech tracking-[0.16em] uppercase transition-colors whitespace-nowrap"
+                className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 min-h-[40px] bg-[#0a0c12]/90 border border-white/20 hover:border-[#D5001C] text-[11px] sm:text-xs font-mono-tech tracking-[0.14em] sm:tracking-[0.16em] uppercase transition-colors whitespace-nowrap"
               >
-                <X className="w-3.5 h-3.5" />
-                Back to Lineup
+                <X className="w-3.5 h-3.5 shrink-0" />
+                <span className="sm:hidden">Back</span>
+                <span className="hidden sm:inline">Back to Lineup</span>
               </button>
-              <div className="hidden md:block">
-                <div className="font-display font-bold text-lg leading-tight">{car.name}</div>
+              <div className="hidden md:block truncate">
+                <div className="font-display font-bold text-lg leading-tight truncate">{car.name}</div>
                 <div className="font-mono-tech text-[11px] text-[#9aa0ac]">
                   {car.specs.powerLabel} · {car.specs.weightKg} kg · {car.specs.zeroToHundred}s 0–100
                 </div>
               </div>
             </div>
 
-            <div className="pointer-events-auto flex items-center gap-2">
+            <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 shrink-0">
               <button
                 onClick={() => setTreeOpen((v) => !v)}
-                className={`flex items-center gap-1.5 px-3.5 py-2 border text-xs font-mono-tech tracking-wider uppercase transition-colors whitespace-nowrap ${
+                aria-label="Toggle component tree"
+                className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 min-h-[40px] min-w-[40px] justify-center border text-xs font-mono-tech tracking-wider uppercase transition-colors whitespace-nowrap ${
                   treeOpen
                     ? 'bg-[#D5001C] border-[#D5001C] text-white'
                     : 'bg-[#0a0c12]/90 border-white/20 text-white/85 hover:border-white/50'
@@ -165,7 +167,8 @@ export function AnatomySection({
               </button>
               <button
                 onClick={() => setPhotoMode((v) => !v)}
-                className={`flex items-center gap-1.5 px-3.5 py-2 border text-xs font-mono-tech tracking-wider uppercase transition-colors whitespace-nowrap ${
+                aria-label="Toggle photo mode"
+                className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 min-h-[40px] min-w-[40px] justify-center border text-xs font-mono-tech tracking-wider uppercase transition-colors whitespace-nowrap ${
                   photoMode
                     ? 'bg-white text-black border-white'
                     : 'bg-[#0a0c12]/90 border-white/20 text-white/85 hover:border-white/50'
@@ -174,7 +177,10 @@ export function AnatomySection({
                 <Camera className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Photo Mode</span>
               </button>
-              <label className="cursor-pointer flex items-center gap-1.5 px-3.5 py-2 bg-[#0a0c12]/90 border border-white/20 hover:border-[#D5001C] text-xs font-mono-tech tracking-wider uppercase transition-colors whitespace-nowrap">
+              <label
+                aria-label="Load custom GLB model"
+                className="cursor-pointer flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 min-h-[40px] min-w-[40px] justify-center bg-[#0a0c12]/90 border border-white/20 hover:border-[#D5001C] text-xs font-mono-tech tracking-wider uppercase transition-colors whitespace-nowrap"
+              >
                 <Upload className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Load .GLB</span>
                 <input
@@ -191,7 +197,7 @@ export function AnatomySection({
               <button
                 onClick={handleScreenshot}
                 aria-label="Export PNG screenshot"
-                className="flex items-center gap-1.5 px-3.5 py-2 bg-[#0a0c12]/90 border border-white/20 hover:border-[#D5001C] text-xs font-mono-tech tracking-wider uppercase transition-colors whitespace-nowrap"
+                className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 min-h-[40px] min-w-[40px] justify-center bg-[#0a0c12]/90 border border-white/20 hover:border-[#D5001C] text-xs font-mono-tech tracking-wider uppercase transition-colors whitespace-nowrap"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">PNG</span>
@@ -207,7 +213,7 @@ export function AnatomySection({
                 animate={{ x: 0, opacity: 1 }}
                 exit={{ x: -320, opacity: 0 }}
                 transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                className="absolute top-20 left-4 sm:left-8 bottom-32 z-30 w-72 bg-[#090c12]/95 border border-white/15 overflow-y-auto p-4 space-y-4"
+                className="absolute top-16 sm:top-20 left-3 sm:left-8 bottom-44 sm:bottom-32 z-30 w-[min(288px,88vw)] bg-[#090c12]/95 border border-white/15 overflow-y-auto p-4 space-y-4"
               >
                 <div className="flex items-center justify-between border-b border-white/10 pb-2">
                   <span className="font-mono-tech text-[11px] tracking-[0.2em] text-[#D5001C] uppercase">
@@ -258,18 +264,18 @@ export function AnatomySection({
 
           {/* Compact Hover/Selected Part Spec Readout */}
           {activeSpec && (
-            <div className="pointer-events-none absolute top-20 right-4 sm:right-8 z-20 w-64 bg-[#090c12]/92 border border-white/15 p-3.5">
+            <div className="pointer-events-none absolute top-16 left-3 right-3 sm:top-20 sm:left-auto sm:right-8 z-20 sm:w-64 bg-[#090c12]/92 border border-white/15 p-3 sm:p-3.5">
               <div className="text-[10px] font-mono-tech tracking-[0.2em] text-[#D5001C] uppercase mb-1">
                 {activeSpec.category} · {activeSpec.weight}
               </div>
-              <div className="font-display font-bold text-sm text-white mb-1">{activeSpec.name}</div>
-              <div className="text-[11px] text-[#9aa0ac] mb-1.5">{activeSpec.material}</div>
-              <p className="text-xs text-white/80 leading-snug">{activeSpec.description}</p>
+              <div className="font-display font-bold text-sm text-white mb-0.5 sm:mb-1">{activeSpec.name}</div>
+              <div className="text-[11px] text-[#9aa0ac] mb-1 sm:mb-1.5">{activeSpec.material}</div>
+              <p className="text-xs text-white/80 leading-snug line-clamp-2 sm:line-clamp-none">{activeSpec.description}</p>
             </div>
           )}
 
           {/* Collapsible Unified Bottom Control Dock */}
-          <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[min(940px,94vw)] flex flex-col items-center">
+          <div className="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-30 w-[min(940px,94vw)] flex flex-col items-center pb-[env(safe-area-inset-bottom)]">
             <button
               onClick={() => setDockCollapsed((v) => !v)}
               className="mb-1.5 flex items-center gap-1.5 px-3 py-1 bg-[#090c12]/92 border border-white/15 text-[10px] font-mono-tech tracking-[0.2em] text-white/75 hover:text-white uppercase"

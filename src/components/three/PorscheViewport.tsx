@@ -47,6 +47,12 @@ const _tmpVec = new THREE.Vector3();
 const _tmpTarget = new THREE.Vector3();
 const _tmpColor = new THREE.Color();
 
+function getPortraitMultiplier(w: number, h: number): number {
+  const aspect = w / Math.max(1, h);
+  if (aspect >= 1.15) return 1.0;
+  return THREE.MathUtils.clamp(1.22 / Math.max(0.46, aspect), 1.0, 2.05);
+}
+
 export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewportProps>(
   (
     {
@@ -71,8 +77,34 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
     },
     ref
   ) => {
+    const hostRef = useRef<HTMLDivElement | null>(null);
     const mountRef = useRef<HTMLDivElement | null>(null);
+    const [inView, setInView] = useState(sceneKind === 'anatomy' || sceneKind === 'hero');
+    const [webglReady, setWebglReady] = useState(false);
     const [webglFailed, setWebglFailed] = useState(false);
+
+    // Lazy mount WebGL only when scrolled near viewport so phones never run 3-4 GPU contexts at once
+    useEffect(() => {
+      if (sceneKind === 'anatomy' || sceneKind === 'hero') {
+        setInView(true);
+        return;
+      }
+      const el = hostRef.current;
+      if (!el || typeof IntersectionObserver === 'undefined') {
+        setInView(true);
+        return;
+      }
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            setInView(entry.isIntersecting);
+          });
+        },
+        { rootMargin: '160px 0px' }
+      );
+      io.observe(el);
+      return () => io.disconnect();
+    }, [sceneKind]);
 
     const stateRef = useRef({
       car,
@@ -142,8 +174,10 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
         return renderer.domElement.toDataURL('image/png');
       },
       focusPart: (partId: string | null) => {
+        const container = mountRef.current;
+        const m = container ? getPortraitMultiplier(container.clientWidth, container.clientHeight) : 1;
         if (!partId) {
-          internalRef.current.camGoal = new THREE.Vector3(4.2, 1.85, 4.6);
+          internalRef.current.camGoal = new THREE.Vector3(4.2 * m, 1.85 * m * 0.8, 4.6 * m);
           internalRef.current.targetGoal = new THREE.Vector3(0, 0.58, 0);
           return;
         }
@@ -155,11 +189,13 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
           const box = new THREE.Box3().setFromObject(objs[0]);
           const center = box.getCenter(new THREE.Vector3());
           internalRef.current.targetGoal = center.clone();
-          internalRef.current.camGoal = center.clone().add(new THREE.Vector3(2.2, 1.1, 2.5));
+          internalRef.current.camGoal = center.clone().add(new THREE.Vector3(2.2 * m, 1.1, 2.5 * m));
         }
       },
       resetCamera: () => {
-        internalRef.current.camGoal = new THREE.Vector3(4.2, 1.7, 4.7);
+        const container = mountRef.current;
+        const m = container ? getPortraitMultiplier(container.clientWidth, container.clientHeight) : 1;
+        internalRef.current.camGoal = new THREE.Vector3(4.2 * m, 1.7 * Math.min(1.4, m), 4.7 * m);
         internalRef.current.targetGoal = new THREE.Vector3(0, 0.56, 0);
       },
       loadGlbFile: (file: File) => {
@@ -242,26 +278,29 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
     // Camera choreography when switching anatomyMode or configurator cameraView
     useEffect(() => {
       const inst = internalRef.current;
+      const container = mountRef.current;
       if (!inst.camera) return;
+      const m = container ? getPortraitMultiplier(container.clientWidth, container.clientHeight) : 1;
+
       if (sceneKind === 'anatomy') {
         if (anatomyMode === 'engine') {
           const isEv = car.powertrainType === 'ev-dual';
-          inst.camGoal = new THREE.Vector3(isEv ? 3.2 : 1.75, isEv ? 1.7 : 1.15, isEv ? 2.6 : -2.25);
+          inst.camGoal = new THREE.Vector3((isEv ? 3.2 : 1.95) * m * 0.9, (isEv ? 1.7 : 1.2), (isEv ? 2.6 : -2.4) * m * 0.9);
           inst.targetGoal = new THREE.Vector3(0, 0.42, isEv ? 0 : -1.05);
         } else if (anatomyMode === 'interior') {
           inst.camGoal = new THREE.Vector3(-0.34, 0.92, -0.35);
           inst.targetGoal = new THREE.Vector3(-0.22, 0.68, 1.35);
         } else if (anatomyMode === 'exploded') {
-          inst.camGoal = new THREE.Vector3(5.6, 2.5, 5.8);
+          inst.camGoal = new THREE.Vector3(5.6 * m, 2.5 * Math.min(1.45, m), 5.8 * m);
           inst.targetGoal = new THREE.Vector3(0, 0.65, 0);
         } else if (anatomyMode === 'cutaway') {
-          inst.camGoal = new THREE.Vector3(4.3, 1.65, 3.8);
+          inst.camGoal = new THREE.Vector3(4.3 * m, 1.65 * Math.min(1.35, m), 3.8 * m);
           inst.targetGoal = new THREE.Vector3(0, 0.56, 0);
         } else if (anatomyMode === 'xray') {
-          inst.camGoal = new THREE.Vector3(4.2, 1.75, 4.4);
+          inst.camGoal = new THREE.Vector3(4.2 * m, 1.75 * Math.min(1.35, m), 4.4 * m);
           inst.targetGoal = new THREE.Vector3(0, 0.56, 0);
         } else {
-          inst.camGoal = new THREE.Vector3(4.1, 1.48, 4.5);
+          inst.camGoal = new THREE.Vector3(4.1 * m, 1.48 * Math.min(1.35, m), 4.5 * m);
           inst.targetGoal = new THREE.Vector3(0, 0.56, 0);
         }
       } else if (sceneKind === 'configurator') {
@@ -269,23 +308,30 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
           inst.camGoal = new THREE.Vector3(-0.34, 0.92, -0.32);
           inst.targetGoal = new THREE.Vector3(-0.2, 0.68, 1.25);
         } else {
-          inst.camGoal = new THREE.Vector3(3.85, 1.38, 4.2);
+          inst.camGoal = new THREE.Vector3(3.85 * m, 1.38 * Math.min(1.35, m), 4.2 * m);
           inst.targetGoal = new THREE.Vector3(0, 0.55, 0);
         }
       }
     }, [anatomyMode, cameraView, sceneKind, car.powertrainType]);
 
-    // Mount WebGL scene once
+    // Mount WebGL scene ONLY when in view (prevents mobile GPU OOM / context kills!)
     useEffect(() => {
+      if (!inView) {
+        setWebglReady(false);
+        return;
+      }
       const container = mountRef.current;
       if (!container) return;
 
       const isSoftwareGl = detectSoftwareGl();
+      const isMobile = window.innerWidth < 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+      setWebglFailed(false);
+
       let renderer: THREE.WebGLRenderer;
       try {
         renderer = new THREE.WebGLRenderer({
           antialias: !isSoftwareGl,
-          powerPreference: 'high-performance',
+          powerPreference: isMobile ? 'default' : 'high-performance',
           alpha: false,
           preserveDrawingBuffer: false,
         });
@@ -297,14 +343,17 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
 
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.15;
-      renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
-      renderer.shadowMap.enabled = !isSoftwareGl;
+      renderer.toneMappingExposure = 1.2;
+      renderer.setPixelRatio(
+        isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2)
+      );
+      renderer.shadowMap.enabled = !isSoftwareGl && !isMobile;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.localClippingEnabled = true;
 
       const w = container.clientWidth || window.innerWidth;
-      const h = container.clientHeight || window.innerHeight;
+      const h = container.clientHeight || Math.max(320, window.innerHeight * 0.6);
+      const pm = getPortraitMultiplier(w, h);
       renderer.setSize(w, h);
       container.innerHTML = '';
       container.appendChild(renderer.domElement);
@@ -318,7 +367,7 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
       const scene = new THREE.Scene();
       const isBlueprint = stateRef.current.sceneKind === 'anatomy';
       scene.background = new THREE.Color(isBlueprint ? '#07090d' : '#060709');
-      scene.fog = new THREE.FogExp2(isBlueprint ? '#07090d' : '#060709', isBlueprint ? 0.04 : 0.052);
+      scene.fog = new THREE.FogExp2(isBlueprint ? '#07090d' : '#060709', isBlueprint ? 0.036 : 0.044);
 
       // Studio PMREM Environment
       const pmrem = new THREE.PMREMGenerator(renderer);
@@ -326,19 +375,19 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
       scene.environment = envTex;
       pmrem.dispose();
 
-      // Camera
+      // Portrait-aware Camera
       const camera = new THREE.PerspectiveCamera(
-        stateRef.current.sceneKind === 'hero' ? 36 : 38,
+        isMobile ? 42 : stateRef.current.sceneKind === 'hero' ? 36 : 38,
         w / h,
         0.1,
         100
       );
       if (stateRef.current.sceneKind === 'hero') {
-        camera.position.set(3.25, 1.18, 4.35);
+        camera.position.set(3.25 * pm, 1.22 * Math.min(1.4, pm), 4.35 * pm);
       } else if (stateRef.current.sceneKind === 'selector') {
-        camera.position.set(3.8, 1.35, 4.65);
+        camera.position.set(3.8 * pm, 1.38 * Math.min(1.4, pm), 4.65 * pm);
       } else {
-        camera.position.set(4.1, 1.5, 4.5);
+        camera.position.set(4.1 * pm, 1.52 * Math.min(1.4, pm), 4.5 * pm);
       }
 
       // OrbitControls for interactive scenes
@@ -348,7 +397,7 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
       controls.enablePan = false;
       controls.target.set(0, 0.56, 0);
       controls.minDistance = 0.4;
-      controls.maxDistance = 12;
+      controls.maxDistance = 15;
       controls.maxPolarAngle = Math.PI * 0.485;
       controls.enabled = stateRef.current.sceneKind === 'anatomy' || stateRef.current.sceneKind === 'configurator';
       controls.addEventListener('start', () => {
@@ -357,13 +406,13 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
       });
       controls.update();
 
-      // 3-Point Warm/Cool Studio Lighting Rig (enhanced for crisp liquid-metal highlights)
-      const hemi = new THREE.HemisphereLight('#bfd6ff', '#222024', 1.15);
+      // 3-Point Warm/Cool Studio Lighting Rig
+      const hemi = new THREE.HemisphereLight('#c4daff', '#26242a', isMobile ? 1.45 : 1.15);
       scene.add(hemi);
 
-      const keyLight = new THREE.DirectionalLight('#fff5e6', 3.4);
+      const keyLight = new THREE.DirectionalLight('#fff5e6', isMobile ? 3.8 : 3.4);
       keyLight.position.set(5.5, 7.5, 6.2);
-      keyLight.castShadow = !isSoftwareGl;
+      keyLight.castShadow = !isSoftwareGl && !isMobile;
       keyLight.shadow.mapSize.set(1024, 1024);
       keyLight.shadow.camera.near = 1;
       keyLight.shadow.camera.far = 22;
@@ -376,20 +425,20 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
       keyLight.shadow.normalBias = 0.02;
       scene.add(keyLight);
 
-      const rimLight = new THREE.DirectionalLight('#d8e6ff', 2.8);
+      const rimLight = new THREE.DirectionalLight('#d8e6ff', 3.0);
       rimLight.position.set(-5.8, 4.4, -5.6);
       scene.add(rimLight);
 
-      const fillSide = new THREE.DirectionalLight('#e2e8f0', 1.35);
+      const fillSide = new THREE.DirectionalLight('#e2e8f0', 1.55);
       fillSide.position.set(-6.0, 2.2, 3.8);
       scene.add(fillSide);
 
-      const redAccentLight = new THREE.PointLight('#D5001C', 2.2, 14);
+      const redAccentLight = new THREE.PointLight('#D5001C', 2.4, 14);
       redAccentLight.position.set(-3.2, 1.8, -3.5);
       scene.add(redAccentLight);
 
-      // Overhead Studio Softboxes (RectAreaLight skipped on software WebGL)
-      if (!isSoftwareGl) {
+      // Overhead Studio Softboxes (skip on software WebGL & mobile GPUs for smooth 60fps)
+      if (!isSoftwareGl && !isMobile) {
         RectAreaLightUniformsLib.init();
         const softboxA = new THREE.RectAreaLight('#ffffff', 4.5, 6.5, 1.4);
         softboxA.position.set(0, 4.6, 0.8);
@@ -405,7 +454,7 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
       // Studio Floor
       const { map: floorMap, roughnessMap: floorRough } = createStudioFloorTexture();
       const blueprintTex = createBlueprintGridTexture();
-      const floorGeo = new THREE.CircleGeometry(18, 64);
+      const floorGeo = new THREE.CircleGeometry(18, 56);
       floorGeo.rotateX(-Math.PI / 2);
       const floorMat = new THREE.MeshStandardMaterial({
         map: isBlueprint ? blueprintTex : floorMap,
@@ -417,13 +466,12 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
       floorMesh.receiveShadow = true;
       scene.add(floorMesh);
 
-      // Subtle turntable ring for selector
-      const ringGeo = new THREE.RingGeometry(2.65, 2.74, 72);
+      const ringGeo = new THREE.RingGeometry(2.65, 2.74, 64);
       ringGeo.rotateX(-Math.PI / 2);
       const ringMat = new THREE.MeshBasicMaterial({
         color: '#D5001C',
         transparent: true,
-        opacity: stateRef.current.sceneKind === 'selector' ? 0.6 : 0.18,
+        opacity: stateRef.current.sceneKind === 'selector' ? 0.65 : 0.2,
         polygonOffset: true,
         polygonOffsetFactor: -1,
         polygonOffsetUnits: -1,
@@ -432,25 +480,33 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
       ring.position.y = 0.008;
       scene.add(ring);
 
-      // Soft contact shadow disc
       const shadowTex = createContactShadowTexture();
       const shadowPlane = new THREE.Mesh(
         new THREE.PlaneGeometry(3.4, 5.8).rotateX(-Math.PI / 2),
         new THREE.MeshBasicMaterial({
           map: shadowTex,
           transparent: true,
-          opacity: 0.72,
+          opacity: 0.78,
           depthWrite: false,
         })
       );
       shadowPlane.position.y = 0.012;
       scene.add(shadowPlane);
 
-      // Build initial car
-      const builtCar = buildPorscheCar(stateRef.current.car, isSoftwareGl);
+      const builtCar = buildPorscheCar(stateRef.current.car, isSoftwareGl || isMobile);
       scene.add(builtCar.root);
 
-      // Clipping plane for cutaway mode
+      // Apply current paint immediately on lazy mount
+      if (stateRef.current.paintOption) {
+        builtCar.setPaint(stateRef.current.paintOption);
+      }
+      if (stateRef.current.wheelFinish) {
+        builtCar.setWheelFinish(stateRef.current.wheelFinish.hex, stateRef.current.wheelFinish.roughness);
+      }
+      if (stateRef.current.caliperHex) {
+        builtCar.setCaliperColor(stateRef.current.caliperHex);
+      }
+
       const clipPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 10);
 
       internalRef.current = {
@@ -464,13 +520,12 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
         targetPaint: null,
       };
 
-      // Pre-warm shaders
-      if (!isSoftwareGl) {
+      if (!isSoftwareGl && !isMobile) {
         renderer.compile(scene, camera);
       }
+      setWebglReady(true);
       stateRef.current.onReady?.();
 
-      // Mouse parallax & raycasting for anatomy hover/click
       let pointerX = 0;
       let pointerY = 0;
       const mouseNdc = new THREE.Vector2();
@@ -503,7 +558,6 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
       renderer.domElement.addEventListener('pointermove', onPointerMove);
       renderer.domElement.addEventListener('click', onClick);
 
-      // Resize observer
       const ro = new ResizeObserver(() => {
         const nw = container.clientWidth;
         const nh = container.clientHeight;
@@ -526,51 +580,45 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
         lastTime = now;
         const st = stateRef.current;
         const activeCar = internalRef.current.builtCar;
+        const m = getPortraitMultiplier(container.clientWidth || w, container.clientHeight || h);
 
         if (activeCar) {
-          // Real-time 4D active aero, breathing lights, and thermal/EV pulses
           activeCar.update4D(now * 0.001);
 
-          // Smooth paint lerp
           if (internalRef.current.targetPaint) {
             activeCar.mats.paint.color.lerp(internalRef.current.targetPaint, 1 - Math.exp(-5 * dt));
           }
 
-          // Hero slow turntable & scroll-driven orbit + lights
           if (st.sceneKind === 'hero') {
             activeCar.root.rotation.y = Math.sin(now * 0.00025) * 0.22 + 0.56 + st.scrollProgress * 1.15;
             activeCar.setLightsIntensity(st.scrollProgress);
-            const targetCamX = 3.25 + pointerX * 0.42;
-            const targetCamY = 1.18 + pointerY * 0.16;
-            const targetCamZ = 4.35 - st.scrollProgress * 0.6;
+            const targetCamX = (3.25 + pointerX * 0.42) * m;
+            const targetCamY = (1.18 + pointerY * 0.16) * Math.min(1.4, m);
+            const targetCamZ = (4.35 - st.scrollProgress * 0.6) * m;
             camera.position.x = THREE.MathUtils.damp(camera.position.x, targetCamX, 3.2, dt);
             camera.position.y = THREE.MathUtils.damp(camera.position.y, targetCamY, 3.2, dt);
             camera.position.z = THREE.MathUtils.damp(camera.position.z, targetCamZ, 3.2, dt);
             camera.lookAt(0, 0.52, 0);
           }
 
-          // Selector rotating showcase
           if (st.sceneKind === 'selector') {
             activeCar.root.rotation.y += dt * 0.34;
-            camera.position.x = THREE.MathUtils.damp(camera.position.x, 3.85 + pointerX * 0.45, 3, dt);
-            camera.position.y = THREE.MathUtils.damp(camera.position.y, 1.32 + pointerY * 0.18, 3, dt);
+            camera.position.x = THREE.MathUtils.damp(camera.position.x, (3.85 + pointerX * 0.45) * m, 3, dt);
+            camera.position.y = THREE.MathUtils.damp(camera.position.y, (1.35 + pointerY * 0.18) * Math.min(1.4, m), 3, dt);
+            camera.position.z = THREE.MathUtils.damp(camera.position.z, 4.65 * m, 3, dt);
             camera.lookAt(0, 0.52, 0);
           }
 
-          // Anatomy Explorer states
           if (st.sceneKind === 'anatomy') {
             const isXRay = st.anatomyMode === 'xray';
             activeCar.setXRayMode(isXRay);
             if (isXRay) {
               activeCar.mats.xrayShell.uniforms.uTime.value = now * 0.001;
             }
-
-            // Smooth explode damping
             const targetExplode = st.anatomyMode === 'exploded' ? st.explodeAmount : 0;
             currentExplode = THREE.MathUtils.damp(currentExplode, targetExplode, 5.5, dt);
             activeCar.applyExplode(currentExplode);
 
-            // Cutaway clipping plane
             if (st.anatomyMode === 'cutaway') {
               if (st.cutawayAxis === 'z') {
                 clipPlane.set(new THREE.Vector3(0, 0, -1), (st.cutawayPos - 0.5) * 5.2);
@@ -582,7 +630,6 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
               renderer.clippingPlanes = [];
             }
 
-            // Isolate part opacity dimming
             if (st.isolatedPartId) {
               activeCar.parts.forEach((objs, pid) => {
                 objs.forEach((obj) => {
@@ -593,7 +640,6 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
               activeCar.parts.forEach((objs) => objs.forEach((o) => (o.visible = true)));
             }
 
-            // Animate interior steering wheel & gauges
             activeCar.steeringWheel.rotation.z = THREE.MathUtils.damp(
               activeCar.steeringWheel.rotation.z,
               pointerX * 0.65,
@@ -605,12 +651,9 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
             renderer.clippingPlanes = [];
           }
 
-          // Animate Engine internals (pistons, crankshaft, turbos, particles)
           const er = activeCar.engineRig;
           const speedFactor = Math.max(0.4, st.rpm / 1500);
-          if (er.crankshaft) {
-            er.crankshaft.rotation.z += dt * speedFactor * 6.5;
-          }
+          if (er.crankshaft) er.crankshaft.rotation.z += dt * speedFactor * 6.5;
           er.turbos.forEach((t) => {
             t.rotation.z += dt * speedFactor * 20;
           });
@@ -646,7 +689,6 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
             pos.needsUpdate = true;
           }
 
-          // Spin wheels subtly in selector mode
           if (st.sceneKind === 'selector') {
             activeCar.wheels.forEach((wh) => {
               wh.rotation.x += dt * 0.4;
@@ -654,7 +696,6 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
           }
         }
 
-        // Smooth camera goal damping
         if (internalRef.current.camGoal && internalRef.current.targetGoal) {
           camera.position.lerp(internalRef.current.camGoal, 1 - Math.exp(-4.5 * dt));
           controls.target.lerp(internalRef.current.targetGoal, 1 - Math.exp(-4.5 * dt));
@@ -666,15 +707,11 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
           }
         }
 
-        if (controls.enabled) {
-          controls.update();
-        }
+        if (controls.enabled) controls.update();
 
-        // Slight exposure boost in Photo Mode
-        const targetExp = st.photoMode ? 1.32 : 1.15;
+        const targetExp = st.photoMode ? 1.35 : 1.2;
         renderer.toneMappingExposure = THREE.MathUtils.damp(renderer.toneMappingExposure, targetExp, 4, dt);
 
-        // Background tint shift in selector
         if (st.sceneKind === 'selector') {
           _tmpColor.set(st.car.tintHex).lerp(new THREE.Color('#060709'), 0.65);
           (scene.background as THREE.Color).lerp(_tmpColor, 1 - Math.exp(-3 * dt));
@@ -715,22 +752,39 @@ export const PorscheViewport = forwardRef<PorscheViewportHandle, PorscheViewport
         ringMat.dispose();
         renderer.dispose();
       };
-    }, []);
+    }, [inView]);
 
-    if (webglFailed) {
-      return (
-        <div className={`relative w-full h-full bg-[#060709] flex items-center justify-center overflow-hidden ${className}`}>
+    return (
+      <div
+        ref={hostRef}
+        className={`relative w-full h-full bg-[#060709] overflow-hidden ${className}`}
+        aria-label={`Interactive 3D view of ${car.name}`}
+      >
+        {/* Instant high-res studio photo poster underneath while WebGL boots or if unavailable */}
+        {(!webglReady || webglFailed) && (
           <img
             src={car.image}
             alt={car.name}
             referrerPolicy="no-referrer"
-            className="w-full h-full object-cover opacity-90"
+            className="absolute inset-0 w-full h-full object-contain md:object-cover bg-[#060709]"
           />
-        </div>
-      );
-    }
+        )}
 
-    return <div ref={mountRef} className={`w-full h-full ${className}`} aria-label={`Interactive 3D view of ${car.name}`} />;
+        {/* Active WebGL container */}
+        {!webglFailed && (
+          <div
+            ref={mountRef}
+            className={`w-full h-full transition-opacity duration-300 ${
+              webglReady ? 'opacity-100' : 'opacity-0'
+            }`}
+            style={{
+              touchAction:
+                sceneKind === 'anatomy' || sceneKind === 'configurator' ? 'none' : 'pan-y',
+            }}
+          />
+        )}
+      </div>
+    );
   }
 );
 
