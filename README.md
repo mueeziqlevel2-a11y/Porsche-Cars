@@ -1,11 +1,17 @@
-<div align="center">
+# Porsche Showcase — Optional High-Poly `.glb` 3D Model Upgrade
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Every Porsche model in this app works out of the box with custom procedural Three.js geometry (including X-Ray GLSL shader, Exploded View, animated Engine internals, Interior cockpit, and Cutaway clipping plane).
 
-  <h1>Built with AI Studio</h2>
+To upgrade any model to an ultra-high-poly CAD / Sketchfab `.glb` mesh automatically, place the file in:
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+```
+public/models/gt3rs.glb
+public/models/turbo-s.glb
+public/models/taycan-gt.glb
+public/models/gt4-rs.glb
+public/models/918-spyder.glb
+```
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+The viewport automatically checks `/models/{carId}.glb`, normalizes scale to the car's real wheelbase/length, grounds it flush on the studio floor, and enables shadows and reflections.
 
-</div>
+Prototype made by **Mueez Ahmed** (FAST NUCES Software Engineering).

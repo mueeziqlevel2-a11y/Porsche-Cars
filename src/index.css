@@ -1,0 +1,190 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-obsidian: #0a0a0a;
+  --bg-graphite: #161618;
+  --bg-elevated: #1a1a1d;
+  --accent-red: #d5001c;
+  --accent-red-glow: rgba(213, 0, 28, 0.4);
+  --platinum: #c8c8c8;
+  --muted: #8a8a91;
+  --hairline: rgba(255, 255, 255, 0.1);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-obsidian);
+    color: #ffffff;
+    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: auto;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-color: var(--bg-obsidian);
+    color: #ffffff;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Urbanist', 'Manrope', sans-serif;
+  }
+
+  .font-mono-tech {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent-red);
+    outline-offset: 3px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.has-custom-cursor,
+  body.has-custom-cursor a,
+  body.has-custom-cursor button,
+  body.has-custom-cursor input,
+  body.has-custom-cursor select,
+  body.has-custom-cursor textarea {
+    cursor: none !important;
+  }
+}
+
+/* Subtle film grain overlay */
+.film-grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+  background-size: 4px 4px;
+  opacity: 0.25;
+}
+
+/* Technical blueprint grid */
+.blueprint-grid {
+  background-color: #07090d;
+  background-image:
+    linear-gradient(rgba(200, 210, 230, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(200, 210, 230, 0.06) 1px, transparent 1px),
+    linear-gradient(rgba(213, 0, 28, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(213, 0, 28, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px, 28px 28px, 140px 140px, 140px 140px;
+}
+
+/* Subtle vignette */
+.studio-vignette {
+  background: radial-gradient(ellipse at center, transparent 42%, rgba(0, 0, 0, 0.72) 100%);
+}
+
+/* Partner infinite marquee */
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-scroll 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Outlined display typography for turntable backdrop */
+.text-stroke-subtle {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.14);
+}
+
+/* Clean custom range sliders */
+input[type='range'].porsche-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 1px;
+  outline: none;
+}
+
+input[type='range'].porsche-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #d5001c;
+  border: 2px solid #ffffff;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type='range'].porsche-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+input[type='range'].porsche-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #d5001c;
+  border: 2px solid #ffffff;
+}
+
+/* Gallery liquid RGB hover */
+.gallery-tile img {
+  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1), filter 500ms ease;
+}
+
+.gallery-tile:hover img {
+  transform: scale(1.06);
+  filter: contrast(1.08) saturate(1.1);
+}
+
+.gallery-rgb-r,
+.gallery-rgb-b {
+  opacity: 0;
+  mix-blend-mode: screen;
+  transition: opacity 320ms ease, transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gallery-tile:hover .gallery-rgb-r {
+  opacity: 0.28;
+  transform: translate(-5px, -2px) scale(1.06);
+}
+
+.gallery-tile:hover .gallery-rgb-b {
+  opacity: 0.24;
+  transform: translate(5px, 2px) scale(1.06);
+}
+
+/* Custom scrollbar hidden for horizontal rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Equalizer bar motion when sound is enabled */
+@keyframes eq-bar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+.eq-active {
+  animation: eq-bar 650ms ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .eq-active {
+    animation: none !important;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}

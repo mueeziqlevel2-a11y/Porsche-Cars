@@ -1,0 +1,6 @@
+{
+  "name": "Porsche — There Is No Substitute",
+  "description": "Interactive 3D luxury Porsche showcase featuring the 911 GT3 RS, 911 Turbo S, Taycan Turbo GT, 718 Cayman GT4 RS, and 918 Spyder with real-time WebGL anatomy explorer, 360 configurator, and heritage timeline.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
